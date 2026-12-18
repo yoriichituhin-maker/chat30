@@ -2,14 +2,10 @@ services:
   - type: web
     name: chat30
     runtime: docker
-    plan: starter
+    plan: free
     healthCheckPath: /api/retention
     envVars:
       - key: DATA_DIR
-        value: /var/data/chat30
+        value: /tmp/chat30
       - key: UPLOADS_DIR
-        value: /var/data/chat30/uploads
-    disk:
-      name: chat30-data
-      mountPath: /var/data/chat30
-      sizeGB: 1
+        value: /tmp/chat30/uploads
