@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chat30 — 30-Day Chat, Media &amp; Calls</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Mobile backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Chat30</h1>
+          <span class="retention-pill" id="retentionPill" title="View 30-day history & storage details">30-day history</span>
+        </div>
+        <button id="themeToggleBtn" class="icon-btn" title="Toggle light/dark theme" aria-label="Toggle theme">
+          <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-scroll">
+        <!-- Rooms Section -->
+        <section class="sidebar-section">
+          <div class="section-header">
+            <span>Rooms</span>
+            <button id="newRoomBtn" class="text-action-btn" title="Create a new room">+ New</button>
+          </div>
+          <div id="roomsList" class="nav-list"></div>
+        </section>
+
+        <!-- Direct Messages Section -->
+        <section class="sidebar-section" id="dmSection">
+          <div class="section-header">
+            <span>Direct Messages</span>
+          </div>
+          <div id="dmList" class="nav-list"></div>
+        </section>
+
+        <!-- Online Users Section -->
+        <section class="sidebar-section">
+          <div class="section-header">
+            <span>Online Now (<span id="onlineCount">0</span>)</span>
+            <span class="ws-dot offline" id="wsStatusDot" title="Disconnected"></span>
+          </div>
+          <div id="onlineUsersList" class="online-list"></div>
+        </section>
+      </div>
+
+      <!-- Current User Footer -->
+      <div class="sidebar-footer">
+        <button id="profileBtn" class="profile-card" title="Change display name or color">
+          <div id="myAvatar" class="avatar">?</div>
+          <div class="profile-meta">
+            <div id="myName" class="profile-name">Guest</div>
+            <div class="profile-status"><span class="status-dot"></span> Online • Edit profile</div>
+          </div>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="muted-icon">
+            <path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Chat Area -->
+    <main class="chat-main">
+      <!-- Header -->
+      <header class="chat-header">
+        <div class="header-left">
+          <button id="mobileMenuBtn" class="icon-btn mobile-only" aria-label="Open menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div class="room-badge" id="activeRoomBadge">#</div>
+          <div class="header-title-wrap">
+            <h2 id="activeRoomName">General</h2>
+            <p id="activeRoomDesc">Everyday chat, updates, and quick calls</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <div class="search-wrap">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input id="searchInput" type="search" placeholder="Search 30d history…" />
+          </div>
+          <button id="voiceCallBtn" class="icon-btn call-action" title="Start voice call" aria-label="Voice call">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+            </svg>
+          </button>
+          <button id="videoCallBtn" class="icon-btn call-action" title="Start video call" aria-label="Video call">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="23 7 16 12 23 17 23 7"></polygon>
+              <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+            </svg>
+          </button>
+          <button id="retentionInfoBtn" class="icon-btn" title="30-day history info" aria-label="History info">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Drag-and-drop overlay -->
+      <div id="dropOverlay" class="drop-overlay hidden">
+        <div class="drop-card">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <h3>Drop photos, videos, or files</h3>
+          <p>Shared instantly &amp; stored for 30 days (up to 100 MB each)</p>
+        </div>
+      </div>
+
+      <!-- Messages -->
+      <div id="messagesContainer" class="messages-container">
+        <div class="history-banner">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+          <span>Messages, photos, videos, and call logs in this room are automatically kept for <strong>30 days</strong>.</span>
+        </div>
+        <div id="messagesList" class="messages-list"></div>
+      </div>
+
+      <!-- Typing Indicator -->
+      <div id="typingIndicator" class="typing-indicator hidden"></div>
+
+      <!-- Upload Progress Bar -->
+      <div id="uploadProgressWrap" class="upload-progress-wrap hidden">
+        <div class="upload-progress-meta">
+          <span id="uploadProgressLabel">Uploading…</span>
+          <span id="uploadProgressPct">0%</span>
+        </div>
+        <div class="upload-progress-track">
+          <div id="uploadProgressBar" class="upload-progress-bar"></div>
+        </div>
+      </div>
+
+      <!-- Reply Preview Bar -->
+      <div id="replyBar" class="reply-bar hidden">
+        <div class="reply-bar-content">
+          <span class="reply-bar-label">Replying to <strong id="replyBarSender"></strong></span>
+          <span id="replyBarText" class="reply-bar-text"></span>
+        </div>
+        <button id="cancelReplyBtn" class="icon-btn" title="Cancel reply">✕</button>
+      </div>
+
+      <!-- Composer -->
+      <footer class="composer">
+        <input type="file" id="fileInput" multiple accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.zip,.txt,.csv,.json" hidden />
+
+        <div class="composer-bar" id="normalComposer">
+          <button id="attachBtn" class="icon-btn" title="Send photo, video, audio, or file" aria-label="Attach file">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path>
+            </svg>
+          </button>
+          <button id="emojiBtn" class="icon-btn" title="Insert emoji" aria-label="Emoji">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M8 14s1.5 2 4 2 4-2 4-2"></path>
+              <line x1="9" y1="9" x2="9.01" y2="9"></line>
+              <line x1="15" y1="9" x2="15.01" y2="9"></line>
+            </svg>
+          </button>
+          <textarea id="messageInput" rows="1" placeholder="Type a message, paste an image, or drop a video…"></textarea>
+          <button id="recordBtn" class="icon-btn" title="Record voice note" aria-label="Record voice note">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+              <line x1="12" y1="19" x2="12" y2="23"></line>
+              <line x1="8" y1="23" x2="16" y2="23"></line>
+            </svg>
+          </button>
+          <button id="sendBtn" class="send-btn" title="Send message" aria-label="Send">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Voice Recording Bar -->
+        <div class="composer-bar recording-bar hidden" id="recordingBar">
+          <span class="rec-dot"></span>
+          <span class="rec-label">Recording voice note… <strong id="recTimer">00:00</strong></span>
+          <div class="spacer"></div>
+          <button id="cancelRecordBtn" class="btn secondary sm">Cancel</button>
+          <button id="stopSendRecordBtn" class="btn primary sm">Send Voice</button>
+        </div>
+
+        <!-- Emoji Picker -->
+        <div id="emojiPicker" class="emoji-picker hidden"></div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Onboarding / Profile Modal -->
+  <div id="profileModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3>Welcome to Chat30</h3>
+      <p class="modal-sub">Pick a display name and color to start chatting, sharing photos/videos, and making calls.</p>
+      <label class="field-label" for="profileNameInput">Display name</label>
+      <input id="profileNameInput" class="text-input" type="text" maxlength="32" placeholder="e.g. Alex, Priya, Sam…" />
+      <label class="field-label">Avatar color</label>
+      <div id="colorSwatches" class="color-swatches"></div>
+      <div class="modal-actions">
+        <button id="saveProfileBtn" class="btn primary">Save &amp; Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Room Modal -->
+  <div id="newRoomModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Create a Room</h3>
+        <button class="icon-btn" data-close="newRoomModal">✕</button>
+      </div>
+      <label class="field-label" for="newRoomName">Room name</label>
+      <input id="newRoomName" class="text-input" type="text" maxlength="40" placeholder="e.g. Weekend Trip, Family, Design" />
+      <label class="field-label" for="newRoomDesc">Description (optional)</label>
+      <input id="newRoomDesc" class="text-input" type="text" maxlength="120" placeholder="What is this room about?" />
+      <div class="modal-actions">
+        <button class="btn secondary" data-close="newRoomModal">Cancel</button>
+        <button id="createRoomConfirmBtn" class="btn primary">Create Room</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 30-Day Retention Modal -->
+  <div id="retentionModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>30-Day History Retention</h3>
+        <button class="icon-btn" data-close="retentionModal">✕</button>
+      </div>
+      <p class="modal-sub">Chat30 automatically retains messages, photos, videos, audio clips, files, and call logs for <strong>30 days</strong>. Older items are purged from both the database and disk.</p>
+      <div id="retentionStatsGrid" class="stats-grid"></div>
+      <div class="modal-actions">
+        <button id="runPurgeBtn" class="btn secondary">Run Cleanup Now</button>
+        <button class="btn primary" data-close="retentionModal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pick User to Call Modal -->
+  <div id="callPickerModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="callPickerTitle">Start a Call</h3>
+        <button class="icon-btn" data-close="callPickerModal">✕</button>
+      </div>
+      <p class="modal-sub">Choose an online user to call directly (WebRTC peer-to-peer):</p>
+      <div id="callPickerList" class="call-picker-list"></div>
+      <div class="modal-actions">
+        <button class="btn secondary" data-close="callPickerModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Incoming Call Modal -->
+  <div id="incomingCallModal" class="modal-backdrop hidden">
+    <div class="modal-card incoming-card">
+      <div id="incomingAvatar" class="avatar xl ringing">?</div>
+      <h3 id="incomingCallerName">Someone</h3>
+      <p id="incomingCallType" class="modal-sub">Incoming video call…</p>
+      <div class="incoming-actions">
+        <button id="declineCallBtn" class="btn danger round">Decline</button>
+        <button id="acceptCallBtn" class="btn success round">Accept</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Active Call Overlay -->
+  <div id="callOverlay" class="call-overlay hidden">
+    <div class="call-stage">
+      <div class="call-top-bar">
+        <div class="call-peer-info">
+          <span class="status-dot"></span>
+          <span id="callPeerName">Peer</span>
+          <span id="callStatusText" class="call-status-pill">Connecting…</span>
+        </div>
+        <span id="callTimer" class="call-timer">00:00</span>
+      </div>
+
+      <div class="video-grid">
+        <video id="remoteVideo" class="remote-video" autoplay playsinline></video>
+        <div id="audioOnlyStage" class="audio-only-stage hidden">
+          <div id="callStageAvatar" class="avatar xxl">?</div>
+          <p id="callStageLabel">Voice Call Active</p>
+        </div>
+        <video id="localVideo" class="local-video" autoplay playsinline muted></video>
+      </div>
+
+      <div class="call-controls">
+        <button id="toggleMicBtn" class="call-ctrl-btn" title="Mute / Unmute">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+          </svg>
+          <span>Mic</span>
+        </button>
+        <button id="toggleCamBtn" class="call-ctrl-btn" title="Toggle Camera">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="23 7 16 12 23 17 23 7"></polygon>
+            <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+          </svg>
+          <span>Camera</span>
+        </button>
+        <button id="screenShareBtn" class="call-ctrl-btn" title="Share Screen">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+          <span>Share</span>
+        </button>
+        <button id="hangupCallBtn" class="call-ctrl-btn hangup" title="End Call">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"></path>
+            <line x1="23" y1="1" x2="1" y2="23"></line>
+          </svg>
+          <span>End</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Lightbox -->
+  <div id="lightboxModal" class="modal-backdrop hidden">
+    <div class="lightbox-wrap">
+      <div class="lightbox-bar">
+        <span id="lightboxCaption">Photo</span>
+        <div>
+          <a id="lightboxDownload" class="btn secondary sm" download>Download</a>
+          <button class="icon-btn" data-close="lightboxModal">✕</button>
+        </div>
+      </div>
+      <img id="lightboxImg" src="" alt="Preview" />
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
